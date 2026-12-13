@@ -33,6 +33,11 @@
 
 using namespace Sexy;
 
+bool SexyAppBase::IsFullscreen() const
+{
+	return mWindow && (SDL_GetWindowFlags(mWindow.get()) & SDL_WINDOW_FULLSCREEN) != 0;
+}
+
 void SexyAppBase::MakeWindow()
 {
 	if (mWindow)

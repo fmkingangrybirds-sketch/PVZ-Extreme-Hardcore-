@@ -34,6 +34,12 @@
 
 using namespace Sexy;
 
+bool SexyAppBase::IsFullscreen() const
+{
+	EmscriptenFullscreenChangeEvent aStatus{};
+	return emscripten_get_fullscreen_status(&aStatus) == EMSCRIPTEN_RESULT_SUCCESS && aStatus.isFullscreen != 0;
+}
+
 void SexyAppBase::MakeWindow()
 {
 	if (mWindow)
