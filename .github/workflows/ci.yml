@@ -40,9 +40,7 @@ jobs:
           ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug -PvcpkgRoot=${{ github.workspace }}/vcpkg
-
+          gradle assembleDebug -PvcpkgRoot=${{ github.workspace }}/vcpkg
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
