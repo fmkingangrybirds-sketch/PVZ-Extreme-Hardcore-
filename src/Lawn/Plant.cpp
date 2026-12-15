@@ -28,14 +28,15 @@
 #include "ZenGarden.h"
 #include "Challenge.h"
 #include "Projectile.h"
-#include "SeedPacket.h"
 #include "../LawnApp.h"
+#include "../Resources.h"
 #include "CursorObject.h"
 #include "../GameConstants.h"
 #include "System/PlayerInfo.h"
 #include "System/ReanimationLawn.h"
 #include "../PvzpLib/PvzpFoley.h"
 #include "../PvzpLib/PvzpDebug.h"
+#include "../PvzpLib/PvzpLog.h"
 #include "../PvzpLib/Attachment.h"
 #include "../PvzpLib/Reanimator.h"
 #include "../PvzpLib/PvzpParticle.h"
@@ -49,7 +50,7 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_PEASHOOTER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PEASHOOTER,    .mPacketIndex = 0,  .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "PEASHOOTER" },
 	{ .mSeedType = SeedType::SEED_SUNFLOWER,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SUNFLOWER,     .mPacketIndex = 1,  .mSeedCost = 50,  .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "SUNFLOWER" },
 	{ .mSeedType = SeedType::SEED_CHERRYBOMB,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHERRYBOMB,    .mPacketIndex = 3,  .mSeedCost = 150, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHERRY_BOMB" },
-	{ .mSeedType = SeedType::SEED_WALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 50,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "WALL_NUT" },
+	{ .mSeedType = SeedType::SEED_WALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 100, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "WALL_NUT" },
 	{ .mSeedType = SeedType::SEED_POTATOMINE,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_POTATOMINE,    .mPacketIndex = 37, .mSeedCost = 25,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "POTATO_MINE" },
 	{ .mSeedType = SeedType::SEED_SNOWPEA,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SNOWPEA,       .mPacketIndex = 4,  .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SNOW_PEA" },
 	{ .mSeedType = SeedType::SEED_CHOMPER,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CHOMPER,       .mPacketIndex = 31, .mSeedCost = 150, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "CHOMPER" },
@@ -69,7 +70,7 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_JALAPENO,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_JALAPENO,      .mPacketIndex = 11, .mSeedCost = 125, .mRefreshTime = 5000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "JALAPENO" },
 	{ .mSeedType = SeedType::SEED_SPIKEWEED,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SPIKEWEED,     .mPacketIndex = 22, .mSeedCost = 100, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "SPIKEWEED" },
 	{ .mSeedType = SeedType::SEED_TORCHWOOD,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TORCHWOOD,     .mPacketIndex = 29, .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "TORCHWOOD" },
-	{ .mSeedType = SeedType::SEED_TALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TALLNUT,       .mPacketIndex = 28, .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "TALL_NUT" },
+	{ .mSeedType = SeedType::SEED_TALLNUT,           .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_TALLNUT,       .mPacketIndex = 28, .mSeedCost = 250, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "TALL_NUT" },
 	{ .mSeedType = SeedType::SEED_SEASHROOM,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_SEASHROOM,     .mPacketIndex = 39, .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "SEA_SHROOM" },
 	{ .mSeedType = SeedType::SEED_PLANTERN,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_PLANTERN,      .mPacketIndex = 38, .mSeedCost = 25,  .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 2500, .mPlantName = "PLANTERN" },
 	{ .mSeedType = SeedType::SEED_CACTUS,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_CACTUS,        .mPacketIndex = 15, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "CACTUS" },
@@ -152,6 +153,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
 	mIsAsleep = false;
 	mWakeUpCounter = 0;
+	mChilledCounter = 0;
 	mOnBungeeState = PlantOnBungeeState::NOT_ON_BUNGEE;
 	mPottedPlantIndex = -1;
 	mLaunchRate = aPlantDef.mLaunchRate;
@@ -286,7 +288,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		break;
 	}
 	case SeedType::SEED_WALLNUT:
-		mPlantHealth = 4000;
+		mPlantHealth = 8000;
 		mBlinkCountdown = 1000 + Sexy::Rand(1000);
 		break;
 	case SeedType::SEED_EXPLODE_O_NUT:
@@ -299,7 +301,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		mBlinkCountdown = 1000 + Sexy::Rand(1000);
 		break;
 	case SeedType::SEED_TALLNUT:
-		mPlantHealth = 8000;
+		mPlantHealth = 16000;
 		mHeight = 80;
 		mBlinkCountdown = 1000 + Sexy::Rand(1000);
 		break;
@@ -2509,11 +2511,27 @@ void Plant::UpdateBowling()
 		mRow++;
 	}
 }
+void Plant::ApplyChill()
+{
+	if (mChilledCounter == 0)
+	{
+		mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
+	}
+	mChilledCounter = 1000;
+}
+
+
 
 void Plant::UpdateAbilities()
 {
 	if (!IsInPlay())
 		return;
+		
+			if (mChilledCounter > 0)
+	{
+		mChilledCounter--;
+	}
+
 
 	if (mState == PlantState::STATE_DOINGSPECIAL || mSquished)
 	{
@@ -2540,6 +2558,11 @@ void Plant::UpdateAbilities()
 
 	if (mIsAsleep || mSquished || mOnBungeeState != PlantOnBungeeState::NOT_ON_BUNGEE)
 		return;
+			if (mChilledCounter > 0 && (mBoard->mMainCounter % 2 == 1))
+	{
+		return;
+	}
+
 
 	UpdateShooting();
 
@@ -2659,7 +2682,7 @@ void Plant::UpdateReanimColor()
 		}
 	}
 
-	if (isOnGlove)
+		if (isOnGlove)
 	{
 		aColorOverride = Color(128, 128, 128);
 	}
@@ -2675,14 +2698,19 @@ void Plant::UpdateReanimColor()
 	{
 		aColorOverride = Color(255, 64, 64);
 	}
+	else if (mChilledCounter > 0)
+	{
+		aColorOverride = Color(75, 75, 255);
+	}
 	else
 	{
 		aColorOverride = Color(255, 255, 255);
 	}
 
+
 	aBodyReanim->mColorOverride = aColorOverride;
 
-	if (mHighlighted)
+		if (mHighlighted)
 	{
 		aBodyReanim->mExtraAdditiveColor = Color(255, 255, 255, 196);
 		aBodyReanim->mEnableExtraAdditiveDraw = true;
@@ -2703,10 +2731,17 @@ void Plant::UpdateReanimColor()
 		aBodyReanim->mExtraAdditiveColor = Color(aGrayness, aGrayness, aGrayness);
 		aBodyReanim->mEnableExtraAdditiveDraw = true;
 	}
+	else if (mChilledCounter > 0)
+	{
+		aBodyReanim->mExtraAdditiveColor = Color(75, 75, 255, 255);
+		aBodyReanim->mEnableExtraAdditiveDraw = true;
+	}
 	else
 	{
 		aBodyReanim->mEnableExtraAdditiveDraw = false;
 	}
+
+
 
 	if (mBeghouledFlashCountdown > 0)
 	{
@@ -2786,8 +2821,17 @@ void Plant::UpdateReanim()
 		aScaleY *= aScaleFactor;
 		aOffsetY += 80.0f - 80.0f * aScaleFactor;
 	}
+		float aSavedAnimRate = aBodyReanim->mAnimRate;
+	if (mChilledCounter > 0)
+	{
+		aBodyReanim->mAnimRate *= 0.5f;
+	}
 
 	aBodyReanim->Update();
+	aBodyReanim->mAnimRate = aSavedAnimRate;
+
+
+	
 
 	if (mSeedType == SeedType::SEED_LEFTPEATER)
 	{
@@ -4305,12 +4349,53 @@ void Plant::DoSpecial()
 		}
 		break;
 	}
-	case SeedType::SEED_CHERRYBOMB:
+			case SeedType::SEED_CHERRYBOMB:
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_CHERRYBOMB);
 		mApp->PlayFoley(FoleyType::FOLEY_JUICY);
 
-		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 115, 1, true, aDamageRangeFlags) >= 10)
+		int aZombiesKilled = 0;
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (aZombie->mDead)
+				continue;
+
+			int aRowDiff = (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS) ? 0 : abs(aZombie->mRow - mRow);
+			if (aRowDiff <= 1 && aZombie->EffectedByDamage(aDamageRangeFlags))
+			{
+				Rect aZombieRect = aZombie->GetZombieRect();
+				if (GetCircleRectOverlap(aPosX, aPosY, 115, aZombieRect))
+				{
+					// Наносим 900 урона (на 50% меньше стандартных 1800)
+					aZombie->TakeDamage(900, 18U);
+
+					if (!aZombie->mDead && !aZombie->IsDeadOrDying())
+					{
+						// Охлаждаем (замедляем) на 4 секунды (400 тиков)
+						aZombie->ApplyChill(false);
+						aZombie->mChilledCounter = std::max(aZombie->mChilledCounter, 400);
+
+						// Замораживаем в ледяную глыбу на 2 секунды (200 тиков), если зомби восприимчив ко льду
+						if (aZombie->CanBeFrozen())
+						{
+							aZombie->mIceTrapCounter = std::max(aZombie->mIceTrapCounter, 200);
+							aZombie->StopZombieSound();
+							if (aZombie->mZombieType == ZombieType::ZOMBIE_BALLOON)
+							{
+								aZombie->BalloonPropellerHatSpin(false);
+							}
+							aZombie->UpdateAnimSpeed();
+						}
+					}
+					else
+					{
+						aZombiesKilled++;
+					}
+				}
+			}
+		}
+
+		if (aZombiesKilled >= 10)
 			ReportAchievement::GiveAchievement(mApp, Explodonator, true);
 
 		mApp->AddPvzpParticle(aPosX, aPosY, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_POWIE);
@@ -4319,6 +4404,7 @@ void Plant::DoSpecial()
 		Die();
 		break;
 	}
+
 	case SeedType::SEED_DOOMSHROOM:
 	{
 		mApp->PlaySample(SOUND_DOOMSHROOM);
@@ -4492,7 +4578,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		return;
 	}
 
-	ProjectileType aProjectileType;
+	ProjectileType aProjectileType = ProjectileType::PROJECTILE_PEA;
 	switch (mSeedType)
 	{
 	case SeedType::SEED_PEASHOOTER:
@@ -4532,7 +4618,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		break;
 	default:
 		PVZP_ASSERT(false);
-		break;
+		return;
 	}
 	if (mSeedType == SeedType::SEED_KERNELPULT && thePlantWeapon == PlantWeapon::WEAPON_SECONDARY)
 	{
@@ -4965,8 +5051,8 @@ void Plant::Die()
 
 const PlantDefinition& GetPlantDefinition(SeedType theSeedType)
 {
-	PVZP_ASSERT(gPlantDefs[theSeedType].mSeedType == theSeedType);
 	PVZP_ASSERT(theSeedType >= 0 && theSeedType < static_cast<int>(SeedType::NUM_SEED_TYPES));
+	PVZP_ASSERT(gPlantDefs[theSeedType].mSeedType == theSeedType);
 
 	return gPlantDefs[theSeedType];
 }
