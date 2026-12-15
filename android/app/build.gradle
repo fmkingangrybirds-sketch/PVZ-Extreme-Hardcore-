@@ -73,7 +73,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "io.github.wszqkzqk.pvzportable"
+        applicationId "io.github.wszqkzqk.pvzportable_hardcore"
         minSdk 24
         targetSdk 36
         versionCode gitVersionCode
