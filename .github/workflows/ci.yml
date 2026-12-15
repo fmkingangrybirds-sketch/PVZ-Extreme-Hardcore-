@@ -27,11 +27,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK and Build-Tools
-        run: |
-          sdkmanager --install "ndk;27.2.12479018" "platforms;android-36" "build-tools;36.0.0"
-
+        with:
+          packages: 'platform-tools build-tools;36.0.0 platforms;android-36 ndk;27.2.12479018'
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
         with:
