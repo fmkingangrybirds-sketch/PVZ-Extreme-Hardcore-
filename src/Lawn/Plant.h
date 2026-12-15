@@ -19,11 +19,19 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#pragma once
+#ifndef PVZP_LAWN_PLANT_H
+#define PVZP_LAWN_PLANT_H
 
 #include <cstdint>
 #include <string>
 #include "GameObject.h"
+#include "../ConstEnums.h"
+#include "misc/Rect.h"
+
+namespace Sexy
+{
+class Image;
+}
 
 constexpr const int MAX_MAGNET_ITEMS = 5;
 
@@ -202,6 +210,7 @@ public:
 	MagnetItem              mMagnetItems[MAX_MAGNET_ITEMS];
 	ZombieID                mTargetZombieID;
 	int32_t                 mWakeUpCounter;
+	int32_t                 mChilledCounter;
 	PlantOnBungeeState      mOnBungeeState;
 	SeedType                mImitaterType;
 	int32_t                 mPottedPlantIndex;
@@ -296,6 +305,8 @@ public:
 	void                    UpdateGoldMagnetShroom();
 	bool         IsOnBoard();
 	void                    RemoveEffects();
+		void                    ApplyChill();
+
 	void                    UpdateCoffeeBean();
 	void                    UpdateUmbrella();
 	void                    EndBlink();
@@ -337,3 +348,5 @@ public:
 extern const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES];
 
 const PlantDefinition& GetPlantDefinition(SeedType theSeedType);
+
+#endif

@@ -33,6 +33,8 @@
 #include "../PvzpLib/Attachment.h"
 #include "Widget/AchievementsScreen.h"
 #include <algorithm>
+#include "../PvzpLib/PvzpCommon.h"
+#include "graphics/Graphics.h"
 
 constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_PEA, .mImageRow = 0, .mDamage = 20 },
@@ -165,7 +167,9 @@ Plant* Projectile::FindCollisionTargetPlant()
 		if (aPlant->mRow != mRow)
 			continue;
 
-		if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA)
+		if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA ||
+    (mProjectileType == ProjectileType::PROJECTILE_SNOWPEA && mMotionType == ProjectileMotion::MOTION_BACKWARDS))
+
 		{
 			if (aPlant->mSeedType == SeedType::SEED_PUFFSHROOM ||
 				aPlant->mSeedType == SeedType::SEED_SUNSHROOM ||
@@ -179,7 +183,8 @@ Plant* Projectile::FindCollisionTargetPlant()
 		Rect aPlantRect = aPlant->GetPlantRect();
 		if (GetRectOverlap(aProjectileRect, aPlantRect) > 8)
 		{
-			if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA)
+			if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA ||
+             (mProjectileType == ProjectileType::PROJECTILE_SNOWPEA && mMotionType == ProjectileMotion::MOTION_BACKWARDS))
 			{
 				return mBoard->GetTopPlantAt(aPlant->mPlantCol, aPlant->mRow, PlantPriority::TOPPLANT_EATING_ORDER);
 			}
@@ -301,12 +306,8 @@ void Projectile::CheckForCollision()
 		return;
 	}
 
-	if (mMotionType == ProjectileMotion::MOTION_FLOAT_OVER)
-	{
-		return;
-	}
-
-	if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA)
+		if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA ||
+		(mProjectileType == ProjectileType::PROJECTILE_SNOWPEA && mMotionType == ProjectileMotion::MOTION_BACKWARDS))
 	{
 		Plant* aPlant = FindCollisionTargetPlant();
 		if (aPlant)
@@ -315,12 +316,21 @@ void Projectile::CheckForCollision()
 			aPlant->mPlantHealth -= aProjectileDef.mDamage;
 			aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
 
-			mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
-			mApp->AddPvzpParticle(mPosX - 3.0f, mPosY + 17.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_PEA_SPLAT);
+			if (mProjectileType == ProjectileType::PROJECTILE_SNOWPEA)
+			{
+				aPlant->ApplyChill();
+				mApp->AddPvzpParticle(mPosX - 3.0f, mPosY + 17.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT);
+			}
+			else
+			{
+				mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
+				mApp->AddPvzpParticle(mPosX - 3.0f, mPosY + 17.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_PEA_SPLAT);
+			}
 			Die();
 		}
 		return;
 	}
+
 
 	Zombie* aZombie = FindCollisionTarget();
 	if (aZombie)
@@ -572,9 +582,11 @@ void Projectile::UpdateLobMotion()
 		}
 	}
 
-	Plant* aPlant = nullptr;
+	
+
+		Plant* aPlant = nullptr;
 	Zombie* aZombie = nullptr;
-	if (mProjectileType == ProjectileType::PROJECTILE_BASKETBALL || mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA)
+	if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA)
 	{
 		aPlant = FindCollisionTargetPlant();
 	}
@@ -582,6 +594,7 @@ void Projectile::UpdateLobMotion()
 	{
 		aZombie = FindCollisionTarget();
 	}
+
 
 	float aGroundZ = 80.0f;
 	if (mProjectileType == ProjectileType::PROJECTILE_COBBIG)
