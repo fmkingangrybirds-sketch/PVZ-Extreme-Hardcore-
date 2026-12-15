@@ -32,9 +32,9 @@ jobs:
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
         with:
-          vcpkgGitCommitId: '2026.06.01'
+          vcpkgGitCommitId: 'a0a2434973026a9942a8764a6c16695b3782c61f'
           vcpkgDirectory: '${{ github.workspace }}/vcpkg'
-          doNotRunVcpkgInstall: true
+          runVcpkgInstall: false
 
       - name: Build Debug APK
         working-directory: android
