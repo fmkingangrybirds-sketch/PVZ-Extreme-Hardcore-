@@ -30,11 +30,9 @@ jobs:
         with:
           packages: 'platform-tools build-tools;36.0.0 platforms;android-36 ndk;27.2.12479018'
       - name: Setup vcpkg
-        uses: lukka/run-vcpkg@v11
-        with:
-          vcpkgGitCommitId: 'a0a2434973026a9942a8764a6c16695b3782c61f'
-          vcpkgDirectory: '${{ github.workspace }}/vcpkg'
-          runVcpkgInstall: false
+        run: |
+          git clone https://github.com "${{ github.workspace }}/vcpkg"
+          "${{ github.workspace }}/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
 
       - name: Build Debug APK
         working-directory: android
