@@ -17,9 +17,10 @@
  *
  * You should have received a copy of the GNU Lesser General Public License
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
- */
+ */ 
 
-#pragma once
+#ifndef PVZP_CONSTENUMS_H
+#define PVZP_CONSTENUMS_H
 
 #include <cstdint>
 
@@ -1373,9 +1374,12 @@ enum ZombieType : int32_t
 	ZOMBIE_SQUASH_HEAD,
 	ZOMBIE_TALLNUT_HEAD,
 	ZOMBIE_REDEYE_GARGANTUAR,
+	ZOMBIE_MOWER,
+	ZOMBIE_SNOWPEA_HEAD,
 	NUM_ZOMBIE_TYPES,
 	ZOMBIE_CACHED_POLEVAULTER_WITH_POLE,
 	NUM_CACHED_ZOMBIE_TYPES
+	
 };
 
 // Enums are not supposed to have invalid values, a typedef is much more appropriate
@@ -1387,3 +1391,5 @@ enum ParticleSystemID  : uint32_t { PARTICLESYSTEMID_NULL };
 enum PlantID           : uint32_t { PLANTID_NULL };
 enum ReanimationID     : uint32_t { REANIMATIONID_NULL };
 enum ZombieID          : uint32_t { ZOMBIEID_NULL };
+
+#endif
